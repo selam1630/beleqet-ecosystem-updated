@@ -43,7 +43,10 @@ async function bootstrap() {
   // ── Security ──────────────────────────────────────────────────────────────
   app.use(helmet());
   const allowedOrigins = configService
-    .get<string>('FRONTEND_URL', 'http://localhost:3000')
+    .get<string>(
+      'FRONTEND_URL',
+      'http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001',
+    )
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
@@ -51,11 +54,20 @@ async function bootstrap() {
     origin: (origin, cb) => {
       if (!origin) return cb(null, true);
       if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return cb(null, true);
+      try {
+        const { hostname } = new URL(origin);
+        if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '0.0.0.0') {
+          return cb(null, true);
+        }
+      } catch {
+        // ignore malformed origins and fail closed
+      }
       if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) return cb(null, true);
       return cb(null, false);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
   });
 
   // ── Global prefix ─────────────────────────────────────────────────────────

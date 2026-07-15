@@ -1,8 +1,4 @@
 {
-  "/chat-to-text/page": "app/chat-to-text/page.js",
   "/page": "app/page.js",
-  "/login/page": "app/login/page.js",
-  "/pricing/page": "app/pricing/page.js",
-  "/cv-maker/page": "app/cv-maker/page.js",
-  "/post-job/page": "app/post-job/page.js"
+  "/chat-to-text/page": "app/chat-to-text/page.js"
 }

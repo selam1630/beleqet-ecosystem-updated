@@ -1,9 +1,26 @@
 import axios, { AxiosError, AxiosInstance } from 'axios';
 import type { ISpeechConversation, ITranscript } from './chat-to-text-types';
 
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000'
-).replace(/\/$/, '');
+const DEFAULT_API_BASE_URL = 'http://127.0.0.1:4001';
+
+function normalizeApiBaseUrl(rawUrl?: string): string {
+  const value = rawUrl?.trim();
+  if (!value) {
+    return DEFAULT_API_BASE_URL;
+  }
+
+  const withoutTrailingSlash = value.replace(/\/+$/, '');
+  if (/\/api\/v1$/i.test(withoutTrailingSlash)) {
+    return withoutTrailingSlash.replace(/\/api\/v1$/i, '');
+  }
+  if (/\/api$/i.test(withoutTrailingSlash)) {
+    return withoutTrailingSlash.replace(/\/api$/i, '');
+  }
+
+  return withoutTrailingSlash;
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
 
 export const chatToTextApi: AxiosInstance = axios.create({
   baseURL: `${API_BASE_URL}/api/v1`,

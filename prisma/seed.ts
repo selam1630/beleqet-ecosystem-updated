@@ -144,6 +144,35 @@ async function main() {
     },
   });
 
+  const demoConversation = await prisma.speechConversation.upsert({
+    where: { id: '11111111-1111-1111-1111-111111111999' },
+    update: {
+      title: 'Demo speech conversation',
+      description: 'Seeded demo conversation for chat-to-text testing',
+      userId: employer.id,
+    },
+    create: {
+      id: '11111111-1111-1111-1111-111111111999',
+      title: 'Demo speech conversation',
+      description: 'Seeded demo conversation for chat-to-text testing',
+      userId: employer.id,
+    },
+  });
+
+  await prisma.speechTranscript.createMany({
+    data: [
+      {
+        conversationId: demoConversation.id,
+        language: 'en',
+        provider: 'seed',
+        rawText: 'This is a seeded demo transcript for the chat-to-text module.',
+        normalizedText: 'This is a seeded demo transcript for the chat-to-text module.',
+        status: 'COMPLETED',
+      },
+    ],
+    skipDuplicates: true,
+  });
+
   const company = await prisma.company.upsert({
     where: { userId: employer.id },
     update: {},
