@@ -179,6 +179,12 @@ describe('StripeService', () => {
   // ──────────────────────────────────────────────────────────────────────────
   // createPaymentIntent
   // ──────────────────────────────────────────────────────────────────────────
+  describe('initialisation', () => {
+    it('boots without Stripe credentials so local development is not blocked', async () => {
+      await expect(buildModule({ STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '' })).resolves.toBeDefined();
+    });
+  });
+
   describe('createPaymentIntent', () => {
     it('creates a PaymentIntent and returns the client secret', async () => {
       (stripe.paymentIntents.create as jest.Mock).mockResolvedValue(makeIntent());

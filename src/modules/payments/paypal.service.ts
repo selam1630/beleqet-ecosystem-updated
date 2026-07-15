@@ -52,13 +52,20 @@ export class PaypalService {
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
   ) {
-    const clientId     = this.config.getOrThrow<string>('PAYPAL_CLIENT_ID');
-    const clientSecret = this.config.getOrThrow<string>('PAYPAL_CLIENT_SECRET');
+    const clientId     = this.config.get<string>('PAYPAL_CLIENT_ID', '');
+    const clientSecret = this.config.get<string>('PAYPAL_CLIENT_SECRET', '');
     const mode         = this.config.get<PaypalMode>('PAYPAL_MODE', 'sandbox');
 
     this.webhookId     = this.config.get<string>('PAYPAL_WEBHOOK_ID', '');
     this.returnUrlBase = this.config.get<string>('PAYPAL_RETURN_URL', 'https://beleqet.com/payment/success');
     this.cancelUrlBase = this.config.get<string>('PAYPAL_CANCEL_URL', 'https://beleqet.com/payment/cancel');
+
+    if (!clientId || !clientSecret) {
+      this.logger.warn(
+        'PayPal credentials are not configured. PayPal flows will be disabled until credentials are set.',
+      );
+      return;
+    }
 
     paypal.configure({
       mode,

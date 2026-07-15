@@ -80,8 +80,24 @@ export class StripeService {
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
   ) {
-    const secretKey = this.config.getOrThrow<string>('STRIPE_SECRET_KEY');
-    this.webhookSecret = this.config.getOrThrow<string>('STRIPE_WEBHOOK_SECRET');
+    const secretKey = this.config.get<string>('STRIPE_SECRET_KEY', '');
+    this.webhookSecret = this.config.get<string>('STRIPE_WEBHOOK_SECRET', 'whsec_placeholder');
+
+    if (!secretKey) {
+      this.logger.warn(
+        'Stripe credentials are not configured. Stripe payments will be disabled until STRIPE_SECRET_KEY is set.',
+      );
+      this.stripe = new Stripe('sk_test_placeholder', {
+        apiVersion: '2024-06-20',
+        typescript: true,
+        appInfo: {
+          name: 'Beleqet Platform',
+          version: '1.0.0',
+          url: 'https://beleqet.com',
+        },
+      });
+      return;
+    }
 
     this.stripe = new Stripe(secretKey, {
       apiVersion: '2024-06-20',

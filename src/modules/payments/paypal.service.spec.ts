@@ -173,6 +173,12 @@ describe('PaypalService', () => {
     });
   });
 
+  describe('Initialisation', () => {
+    it('boots without PayPal credentials so local development is not blocked', async () => {
+      await expect(buildModule({ PAYPAL_CLIENT_ID: '', PAYPAL_CLIENT_SECRET: '' })).resolves.toBeDefined();
+    });
+  });
+
   // ──────────────────────────────────────────────────────────────────────────
   // createOrder
   // ──────────────────────────────────────────────────────────────────────────
